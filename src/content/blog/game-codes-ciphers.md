@@ -71,7 +71,7 @@ character be from the set (0-9,A-Z), which gives us 36 characters to work with.
 To map IDs to codes, I just encoded them in base 36.
 
 | integer | code   |
-|---------|--------|
+|--------:|:------:|
 | 0       | `0000` |
 | 1       | `0001` |
 | 35      | `000Z` |
@@ -221,7 +221,7 @@ impl Permutation {
 And here are some examples of game codes:
 
 | ID        | code   |
-|----------:|--------|
+|----------:|:------:|
 | 1         | `T1WE` |
 | 36        | `R3L2` |
 | 590,331   | `QIVE` |

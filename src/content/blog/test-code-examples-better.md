@@ -49,10 +49,10 @@ cell, including the markdown reference as a comment. You may want to use a
 prefix to mark your content references, similar to [Pylint's
 approach](https://pylint.pycqa.org/en/latest/user_guide/messages/message_control.html#block-disables).
 
-> ```python
-> #| content: The output is `None`.
-> assert _ is None
-> ```
+```python
+#| content: The output is `None`.
+assert _ is None
+```
 
 This approach requires no extra dependencies. It uses two built-in features of
 Jupyter notebooks:
@@ -83,11 +83,11 @@ You could get even crazier and use the [_input_ caching
 system](https://ipython.readthedocs.io/en/stable/interactive/reference.html#input-caching-system)
 to check a code cell uses specific functions if you refer to them in the copy.
 
-> ```python
-> #| content: the following cell imports and calls `my_function`
-> assert "import" in _i
-> assert "my_function" in _i
-> ```
+```python
+#| content: the following cell imports and calls `my_function`
+assert "import" in _i
+assert "my_function" in _i
+```
 
 
 ## The last step

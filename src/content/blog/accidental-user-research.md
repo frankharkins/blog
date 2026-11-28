@@ -44,7 +44,7 @@ everything we read that day.
 
 ## Crowdsourcing
 
-> given enough eyeballs, all bugs are shallow
+> Given enough eyeballs, all bugs are shallow.
 >
 > -- <cite>Eric S. Raymond</cite>
 

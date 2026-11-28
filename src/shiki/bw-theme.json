@@ -1,0 +1,80 @@
+{
+  "colors": {
+    "editor.foreground": "#0d1117"
+  },
+  "displayName": "Manual Black",
+  "name": "manual-black",
+  "type": "dark",
+  "semanticHighlighting": true,
+  "tokenColors": [
+    {
+      "scope": "comment",
+      "settings": {
+        "fontStyle": "italic",
+        "foreground": "#72777d"
+      }
+    },
+    {
+      "scope": [
+        "entity.name.type.struct",
+        "entity.name.type.declaration"
+      ],
+      "settings": {
+        "fontStyle": "bold italic"
+      }
+    },
+    {
+      "scope": [
+        "meta.function.definition entity.name.function.rust",
+        "meta.function.type-declaration.elm entity.name.function.elm",
+        "entity.name.function.top_level.elm",
+        "entity.name.function.python"
+      ],
+      "settings": {
+        "fontStyle": "bold"
+      }
+    },
+    {
+      "scope": [
+        "variable",
+        "constant",
+        "meta.definition.variable.name",
+        "meta.function.definition",
+        "support.variable",
+        "entity.name.variable",
+        "entity.name.function",
+        "constant.other.placeholder",
+        "storage.type"
+      ],
+      "settings": {
+        "fontStyle": "normal"
+      }
+    },
+    {
+      "scope": [
+        "keyword.other.fn",
+        "punctuation"
+      ],
+      "settings": {
+        "fontStyle": "normal"
+      }
+    },
+    {
+      "scope": [
+        "storage.type.elm",
+        "entity.name.type",
+        "constant.type-constructor.elm",
+        "meta.function.type-declaration.elm meta.record.field.elm constant.type-constructor.elm"
+      ],
+      "settings": {
+        "fontStyle": "italic"
+      }
+    },
+    {
+      "scope": "invalid",
+      "settings": {
+        "background": "#d8dee4"
+      }
+    }
+  ]
+}
