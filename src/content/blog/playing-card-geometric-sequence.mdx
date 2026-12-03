@@ -1,0 +1,258 @@
+---
+title: "Arranging playing cards with a geometric sequence"
+description: "A quick exploration on how to spread out a hand of playing cards naturally"
+pubDate: "3 Dec 2026"
+---
+
+import CardHandLayout from '../../components/CardHandLayout.astro';
+
+I'm working on an online card game and I've found programming the card layouts
+to have lots of fun human design challenges. While I often find myself reaching
+for `min`, `max`, and `if` to handle different layout scenarios, I've noticed
+that the solution that feels the best is usually also the most mathematically
+elegant. One nice, quick example of this is choosing how to spread out a hand
+of playing cards.
+
+Here's the problem: Given a hand of cards and a maximum width, determine the
+positions of the cards relative to the left of the bounding box. Read on to see
+what I tried, or jump to [Maths to save the day](#maths-to-save-the-day) for
+the solution I settled on.
+
+
+## First attempts
+
+My first approach to this was to divide the available width of the hand (in
+your favourite unit) by the number of cards. Here's how that looks in code and
+in an interactive example. This will place the origin of the final card at the
+end of the container, so you should subtract the card width from your value for
+`maxWidth` (this will be implied for all the following examples).
+
+```elm
+getOffset : Int -> Int -> Float -> Float
+getOffset cardIndex numCards maxWidth =
+  let
+    spaceDivisor =
+      max 1 (toFloat numCards - 1)
+
+    spacing =
+      maxWidth / spaceDivisor
+  in
+  spacing * toFloat cardIndex
+```
+
+<CardHandLayout version="first" />
+
+
+This is clearly a bit rough. Particularly crude is that there are gaps when the
+hand only has a small number of cards. This looks even worse in the full game
+because there are lots of other unrelated cards on the screen. Ideally, the
+cards in a hand should always overlap at least a little bit so the user can
+tell they're part of the same group.
+
+My second iteration on this spreads the cards out by a constant factor until we
+hit the maximum width, then we switch back to dividing up the available space
+equally.
+
+```elm
+getOffset : Int -> Int -> Float -> Float
+getOffset cardIndex numCards maxWidth =
+  let
+    -- Start by giving each card this much space. Since this
+    -- is smaller than the card width, the cards will overlap.
+    targetSpacePerCard =
+      cardWidth * 2 / 3
+
+    spaceDivisor =
+      max 1 (toFloat numCards - 1)
+
+    -- How wide an area would need to be if each card used its
+    -- full target space.
+    targetWidth =
+        targetSpacePerCard * (toFloat numCards - 1)
+
+    width =
+      min targetWidth maxWidth
+
+    spacing =
+      width / spaceDivisor
+
+    -- Calculate padding needed to center the cards.
+    padding =
+      (maxWidth - width) / 2
+  in
+  padding + (spacing * toFloat cardIndex)
+```
+
+<CardHandLayout version="second" />
+
+
+This is much better, and I almost accepted this solution and moved on, but it
+started bugging me because it looked a bit unnatural; this isn't how you'd
+spread out your cards in real life. Usually you start by spreading the cards
+quite widely and gradually reduce the spacing as your hand fills up. Since
+hands are usually small, other players' cards use the same spacing and the lack
+of variation becomes very noticeable.
+
+
+## Maths to save the day
+
+What I _really_ wanted was some kind of equation for `width` that starts out
+equal to `targetSpacePerCard`, then grows slower and slower as `numCards`
+approaches infinity so that it never exceeds the maximum width. A quick Google
+reminded me the term for this was a _geometric sequence_.
+
+
+A quick reminder on geometric sequences: Each step in a geometric sequence adds
+a term with an increasing exponent.
+
+$$
+  a + ar + ar^2 + ar^3 ...
+$$
+
+If $r < 1$, then this sequence converges to a finite number.
+[Wikipedia](https://en.wikipedia.org/wiki/Geometric_series#Definition:_finite_geometric_series)
+gives us the formula to calculate the sum of this sequence sequence from $0$ to
+the $n^\text{th}$ term:
+
+$$
+S(n) = \frac{a(1 - r^{n+1})}{1-r}
+$$
+
+So let's turn this equation into a function that accepts our `spaceDivisor` as
+input ($n$) and outputs ($S$) the width. All we need to do is find the right
+values for $a$ and $r$, and this formula will give me a natural spacing for a
+hand with any number of cards, and it will never exceed the maximum width.
+
+So how do we find these values? Well, let's put our two criteria into the
+equations. First, that the spacing should be `targetSpacePerCard` ($t$) when
+`spaceDivisor` equals one.
+
+$$
+t = \frac{a(1 - r^{2})}{1-r}
+$$
+
+The second criteria is that the width never exceeds `maxWidth` ($m$). Another
+way to put this is that as $n \rightarrow \infty$, the formula converges to $m$.
+Since $r < 1$, the $r ^ {n + 1}$ term in formula approaches zero and disappears.
+
+$$
+m = \frac{a}{1-r}
+$$
+
+If you solve the second equation for $a$ and substitute it into the first
+equation, you can rearrange to get a formula for $r$.
+
+$$
+r = \sqrt[2]{1 - \tfrac{t}{m}}
+$$
+
+Once you have $r$, you can find $a$ from the equation for the second criteria,
+and that's it! Here's the code. Since the cards bunch up faster, I adjusted the
+`targetSpacePerCard` to be a bit wider. 
+
+```elm
+getOffset : Int -> Int -> Float -> Float
+getOffset cardIndex numCards maxWidth =
+  let
+    -- Start by giving each card this much space. Since this
+    -- is smaller than the card width, the cards will overlap.
+    targetSpacePerCard =
+      cardWidth * 3 / 4
+
+    spaceDivisor =
+      max 1 (toFloat numCards - 1)
+
+    -- Use geometric sequence to choose a natural hand width.
+    r =
+      (1 - targetSpacePerCard / maxWidth) ^ (1 / 2)
+
+    a =
+      maxWidth * (1 - r)
+
+    width =
+      a * (1 - r ^ (1 + toFloat numCards)) / (1 - r)
+
+    spacing =
+      width / spaceDivisor
+
+    padding =
+      (maxWidth - width) / 2
+  in
+  padding + (spacing * toFloat cardIndex)
+```
+
+<CardHandLayout version="final" />
+
+I hope you agree that this feels much more polished. It's a bit more
+computationally intensive, but still fine for my game. Especially since in the
+actual code you would move the calculation of `spacing` up a level and only
+recalculate when the `maxWidth` or `numCards` changes.
+
+
+## Bonus: Hover animation
+
+There's one more problem with this: When a player has a huge hand, they can't
+actually read any of their cards. This situation should be very rare under most
+game circumstances, but I need to deal with it.
+
+The trick I used is to make space for the hovered card by squashing the other
+cards out of the way so the player can check the value of any card. It also
+makes for a cool interaction.
+
+```elm
+getOffset : Int -> Maybe Int -> Int -> Float -> Float
+getOffset cardIndex hoveredCardIndex numCards maxWidth =
+  let
+    -- Start by giving each card this much space. Since this
+    -- is smaller than the card width, the cards will overlap.
+    targetSpacePerCard =
+      cardWidthPx * 3 / 4
+    
+    spaceDivisor =
+      max 1 (toFloat numCards - 1)
+    
+    -- Use geometric sequence to choose a natural hand width.
+    r =
+      (1 - targetSpacePerCard / maxWidth) ^ (1 / 2)
+    
+    a =
+      maxWidth * (1 - r)
+    
+    width =
+      a * (1 - r ^ toFloat numCards) / (1 - r)
+    
+    padding =
+      (maxWidth - width) / 2
+    
+    normalSpacing =
+      width / spaceDivisor
+    
+    -- Remove target space for the hovered card and divide
+    -- remaining space by remaining cards.
+    squashedSpacing =
+      (width - targetSpacePerCard) / (spaceDivisor - 1)
+    
+    relativeOffset =
+      case hoveredCardIndex of
+        Nothing ->
+          -- No card hovered; normal spacing
+          normalSpacing * toFloat cardIndex
+    
+        Just h ->
+          if h == numCards - 1 then
+            -- Front card is hovered, no squashing needed
+            normalSpacing * toFloat cardIndex
+    
+          else if cardIndex <= h then
+            squashedSpacing * toFloat cardIndex
+    
+          else
+            -- Card is after the hovered card;
+            -- need to shift it right.
+            targetSpacePerCard
+              + (squashedSpacing * (toFloat cardIndex - 1))
+  in
+  padding + relativeOffset
+```
+
+<CardHandLayout version="bonus" />

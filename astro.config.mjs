@@ -1,4 +1,5 @@
 // @ts-check
+import { fileURLToPath, URL } from 'node:url';
 
 import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';

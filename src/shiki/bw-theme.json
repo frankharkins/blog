@@ -28,7 +28,8 @@
         "meta.function.definition entity.name.function.rust",
         "meta.function.type-declaration.elm entity.name.function.elm",
         "entity.name.function.top_level.elm",
-        "entity.name.function.python"
+        "entity.name.function.python",
+        "keyword.control.elm"
       ],
       "settings": {
         "fontStyle": "bold"
