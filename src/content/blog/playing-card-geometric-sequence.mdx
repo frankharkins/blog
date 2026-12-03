@@ -170,7 +170,7 @@ getOffset cardIndex numCards maxWidth =
       maxWidth * (1 - r)
 
     width =
-      a * (1 - r ^ (1 + toFloat numCards)) / (1 - r)
+      a * (1 - r ^ toFloat numCards) / (1 - r)
 
     spacing =
       width / spaceDivisor
@@ -230,7 +230,7 @@ getOffset cardIndex hoveredCardIndex numCards maxWidth =
     -- Remove target space for the hovered card and divide
     -- remaining space by remaining cards.
     squashedSpacing =
-      (width - targetSpacePerCard) / (spaceDivisor - 1)
+      (width - targetSpacePerCard) / (max 1 (spaceDivisor - 1))
     
     relativeOffset =
       case hoveredCardIndex of

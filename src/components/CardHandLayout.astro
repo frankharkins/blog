@@ -80,7 +80,7 @@ const elementId = `card-demo-${version}`
 		var spaceDivisor = Math.max(1, numCards - 1);
 		var r = Math.pow(1 - (targetSpacePerCard / maxWidth), 1 / 2);
 		var a = maxWidth * (1 - r);
-		var width = (a * (1 - Math.pow(r, 1 + numCards))) / (1 - r);
+		var width = (a * (1 - Math.pow(r, numCards))) / (1 - r);
 		var padding = (maxWidth - width) / 2;
 		var spacing = width / spaceDivisor;
 		return padding + (spacing * cardIndex);
@@ -94,7 +94,7 @@ const elementId = `card-demo-${version}`
 		var width = (a * (1 - Math.pow(r, numCards))) / (1 - r);
 		var normalSpacing = width / spaceDivisor;
 		var padding = (maxWidth - width) / 2;
-		var squashedSpacing = (width - targetSpacePerCard) / (spaceDivisor - 1);
+    var squashedSpacing = (width - targetSpacePerCard) / Math.max(1, (spaceDivisor - 1));
 		var relativeOffset = function () {
 			if (hoveredCardIndex === null) {
 				return normalSpacing * cardIndex;
